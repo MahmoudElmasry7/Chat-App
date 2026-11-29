@@ -14,9 +14,8 @@
         <aside id="usersList">
             <h1 id="roomName">الغرفة</h1>
             <h2>المتصلون الآن</h2>
-            <!-- أسماء تجريبية: ستُستبدل بقائمة حقيقية من السيرفر في مهمة لاحقة -->
             <ul id="userListItems"></ul>
-            <a class="leave" href="index.html">مغادرة الغرفة</a>
+            <a class="leave" href="rooms.html">مغادرة الغرفة</a>
         </aside>
 
         <main class="chat">
@@ -37,7 +36,7 @@
     </div>
 
     <script>
-        // عرض اسم الغرفة اللي اختارها المستخدم (شكل فقط، السيرفر لسه ما يعرفش الغرفة)
+        // عرض اسم الغرفة اللي اخترتها
         try {
             const room = localStorage.getItem('room');
             if (room) document.getElementById('roomName').textContent = room;

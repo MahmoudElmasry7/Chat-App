@@ -231,6 +231,26 @@ body.join {
 .send:hover { background: var(--forest-2); }
 .send svg { width: 22px; height: 22px; transform: scaleX(-1); }
 
+.form-error {
+    min-height: 1.4em;
+    margin: -6px 0 12px;
+    color: #b3261e;
+    font-size: 14px;
+}
+
+.link-btn {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 8px;
+    border: 0;
+    background: none;
+    color: var(--forest-2);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 @media (max-width: 720px) {
     .app { flex-direction: column; border-inline: 0; }
     #usersList { width: auto; padding: 12px 16px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
