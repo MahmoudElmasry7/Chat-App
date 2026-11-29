@@ -1,5 +1,4 @@
 import dns from "node:dns";
-// إجبار Node على استخدام DNS Servers محددة
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 import express from 'express'
@@ -9,21 +8,50 @@ import http from 'http'
 import {Server} from 'socket.io'
 import 'dotenv/config'
 import mongoose from 'mongoose'
-import Message from './model/message_schema.js'
+import Message from './models/message_schema.js'
+import authRoutes from './routes/auth_routes.js'
+import httpStatus from './utils/https_status.js'
 
 const app = express()
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const server = http.createServer(app)
 const io = new Server(server)
-const port = 3000
+const port = process.env.PORT || 3000
 const BOT_NAME = "النظام"
 
 function formatMessage(username, text) {
   return { username, text, time: Date.now() }
 }
 
+app.use(express.json())
 app.use(express.static(path.join(__dirname , "public")))
+app.use('/api/auth' , authRoutes)
+
+app.use((req , res)=>{
+    res.status(404).json({
+        status: httpStatus.ERROR,
+        message: "this resource is not found"
+    })
+})
+
+app.use((error , req , res , next)=>{
+    if (error.code === 11000) {
+        return res.status(409).json({
+            status: httpStatus.FAIL,
+            message: "username already taken",
+            code: 409,
+            data: null
+        })
+    }
+    const code = error.statuscode || 500
+    res.status(code).json({
+        status: error.statustext || httpStatus.ERROR,
+        message: error.statuscode ? error.message : "server error",
+        code,
+        data: null
+    })
+})
 
 
 async function sendRoomUsers(room) {
