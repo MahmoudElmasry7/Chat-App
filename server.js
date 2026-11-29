@@ -11,6 +11,7 @@ import mongoose from 'mongoose'
 import Message from './models/message_schema.js'
 import authRoutes from './routes/auth_routes.js'
 import httpStatus from './utils/https_status.js'
+import socketAuth from './middlewares/socket_auth.js'
 
 const app = express()
 const __filename = fileURLToPath(import.meta.url);
@@ -19,6 +20,7 @@ const server = http.createServer(app)
 const io = new Server(server)
 const port = process.env.PORT || 3000
 const BOT_NAME = "النظام"
+const ROOMS = ["مجتمع المبرمجين" , "دردشة الأصدقاء" , "جروب العيلة" , "جروب الشغل"]
 
 function formatMessage(username, text) {
   return { username, text, time: Date.now() }
@@ -54,23 +56,25 @@ app.use((error , req , res , next)=>{
 })
 
 
+
 async function sendRoomUsers(room) {
   const sockets = await io.in(room).fetchSockets()
-  const users = sockets.map(s => s.data.username)
+  const users = [...new Set(sockets.map(s => s.data.username))]
   io.to(room).emit("roomUsers" , users)
 }
 
+io.use(socketAuth)
 
 io.on("connection" , (socket)=>{
 
-  socket.on("joinRoom" , async({ username , room } = {})=>{
+  socket.on("joinRoom" , async ({ room } = {})=>{
 
-    if (typeof username !== "string" || typeof room !== "string") return
-    if (!username.trim() || !room.trim() || username.length > 30) return
+    // الغرفة لازم تكون من القايمة المسموحة
+    if (typeof room !== "string" || !ROOMS.includes(room)) return
 
+    if (socket.data.room) return
+    const { username } = socket.data      // جاي من التوكن
     socket.join(room)
-
-    socket.data.username = username
     socket.data.room = room
 
   try {
